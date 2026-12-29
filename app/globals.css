@@ -1,26 +1,709 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* ------------------------------------------------------------------
+   Neo-brutalist design tokens
+   Thick ink borders, hard 0-blur offset shadows, flat saturated fills
+   on a cream base. Bold chrome, calm note text.
+   ------------------------------------------------------------------ */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-grotesk), "Segoe UI", system-ui, sans-serif;
+  --font-mono: var(--font-space-mono), "Cascadia Mono", Consolas, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-paper: #fff4dc;
+  --color-paper-deep: #f6e7c4;
+  --color-surface: #ffffff;
+  --color-ink: #111111;
+  --color-muted: #555555;
+  --color-faint: #606060;
+
+  --color-nb-yellow: #ffd23f;
+  --color-nb-yellow-soft: #fff1b8;
+  --color-nb-pink: #ff6b8b;
+  --color-nb-pink-soft: #ffd6df;
+  --color-nb-blue: #5ca8ff;
+  --color-nb-blue-soft: #d6e8ff;
+  --color-nb-green: #4ade80;
+  --color-nb-green-soft: #d2f8e0;
+  --color-nb-lilac: #b9a6ff;
+  --color-nb-lilac-soft: #e8e1ff;
+
+  --shadow-nb-xs: 2px 2px 0 0 #111111;
+  --shadow-nb-sm: 3px 3px 0 0 #111111;
+  --shadow-nb: 5px 5px 0 0 #111111;
+  --shadow-nb-lg: 8px 8px 0 0 #111111;
+}
+
+html,
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-nb-yellow);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-nb-blue);
+  outline-offset: 2px;
+}
+
+/* Chunky square scrollbars */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ink);
+  border: 3px solid var(--color-paper);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #333333;
+}
+
+/* ------------------------------------------------------------------
+   Component primitives (plain classes so Tailwind utilities override)
+   ------------------------------------------------------------------ */
+@layer components {
+  .nb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    border: 2px solid var(--color-ink);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 700;
+    font-size: 13px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    box-shadow: var(--shadow-nb-sm);
+    transition:
+      transform 80ms ease,
+      box-shadow 80ms ease,
+      background-color 80ms ease;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .nb-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 0 var(--color-ink);
+  }
+  .nb-btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+  .nb-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .nb-card {
+    border: 3px solid var(--color-ink);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-nb);
+  }
+
+  .nb-input {
+    width: 100%;
+    border: 2px solid var(--color-ink);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 14px;
+    padding: 0.5rem 0.65rem;
+    outline: none;
+    transition: box-shadow 80ms ease;
+  }
+  .nb-input::placeholder {
+    color: var(--color-faint);
+  }
+  .nb-input:focus {
+    box-shadow: var(--shadow-nb-sm);
+    outline: none;
+  }
+
+  .nb-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ------------------------------------------------------------------
+   Paper patterns (flat, ink-on-white)
+   ------------------------------------------------------------------ */
+.paper-plain {
+  background-color: #ffffff;
+}
+
+.paper-lined {
+  background-color: #ffffff;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    rgba(17, 17, 17, 0.12) 27px,
+    rgba(17, 17, 17, 0.12) 28px
+  );
+  background-position: 0 12px;
+}
+
+.paper-dot-grid {
+  background-color: #ffffff;
+  background-image: radial-gradient(
+    circle,
+    rgba(17, 17, 17, 0.28) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 22px 22px;
+  background-position: 11px 11px;
+}
+
+/* ------------------------------------------------------------------
+   TipTap / ProseMirror — calm, readable note text
+   ------------------------------------------------------------------ */
+.ProseMirror {
+  outline: none;
+  min-height: 400px;
+  color: #1a1a1a;
+  font-size: 16px;
+  line-height: 28px;
+}
+
+.ProseMirror > * + * {
+  margin-top: 0.6rem;
+}
+
+.ProseMirror h1 {
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 2.2rem;
+  letter-spacing: -0.01em;
+  color: var(--color-ink);
+  margin-top: 1.1rem;
+  margin-bottom: 0.35rem;
+}
+
+.ProseMirror h2 {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.8rem;
+  color: var(--color-ink);
+  margin-top: 0.9rem;
+  margin-bottom: 0.25rem;
+}
+
+.ProseMirror p {
+  margin: 0;
+}
+
+.ProseMirror strong {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.ProseMirror em {
+  font-style: italic;
+}
+
+.ProseMirror mark {
+  background-color: var(--color-nb-yellow);
+  color: var(--color-ink);
+  padding: 0.05em 0.2em;
+  box-shadow: inset 0 -2px 0 var(--color-ink);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.ProseMirror ul:not([data-type="taskList"]) {
+  list-style-type: square;
+  padding-left: 1.4rem;
+}
+
+.ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+}
+
+.ProseMirror ol > li::marker {
+  font-weight: 700;
+}
+
+.ProseMirror li {
+  margin: 0.15rem 0;
+}
+
+.ProseMirror li > p {
+  margin: 0;
+}
+
+.ProseMirror blockquote {
+  border-left: 5px solid var(--color-ink);
+  background-color: var(--color-nb-yellow-soft);
+  padding: 0.45rem 0.9rem;
+  color: #222222;
+}
+
+/* Task Lists (Checklists) */
+.ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0;
+}
+
+.ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0.25rem 0;
+}
+
+.ProseMirror ul[data-type="taskList"] li > label {
+  flex: 0 0 auto;
+  margin-top: 0.3rem;
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border: 2px solid var(--color-ink);
+  background: #ffffff;
+  cursor: pointer;
+  display: grid;
+  place-content: center;
+}
+
+.ProseMirror
+  ul[data-type="taskList"]
+  li
+  > label
+  input[type="checkbox"]:checked {
+  background: var(--color-nb-green);
+}
+
+.ProseMirror
+  ul[data-type="taskList"]
+  li
+  > label
+  input[type="checkbox"]:checked::after {
+  content: "";
+  width: 5px;
+  height: 9px;
+  border: solid var(--color-ink);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.ProseMirror ul[data-type="taskList"] li > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--color-faint);
+  text-decoration: line-through;
+}
+
+.ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9a9a9a;
+  pointer-events: none;
+  height: 0;
+}
+
+/* Editable Tables */
+.ProseMirror .tableWrapper {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  border: 2px solid var(--color-ink);
+  background: #ffffff;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  border: 2px solid var(--color-ink);
+  padding: 0.45rem 0.65rem;
+  vertical-align: top;
+  position: relative;
+  min-width: 72px;
+}
+
+.ProseMirror th {
+  background-color: var(--color-paper);
+  font-weight: 700;
+  text-align: left;
+}
+
+.ProseMirror td > p,
+.ProseMirror th > p {
+  margin: 0;
+}
+
+.ProseMirror .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(92, 168, 255, 0.22);
+  pointer-events: none;
+}
+
+.ProseMirror .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  background-color: var(--color-nb-blue);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------
+   Cover & Reveal active-recall masks (solid ink blocks, no blur)
+   ------------------------------------------------------------------ */
+.recall-container[data-recall-style="highlights"] mark {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.recall-container[data-recall-style="highlights"]
+  mark:not([data-revealed="true"]) {
+  background-color: var(--color-ink);
+  color: transparent;
+  box-shadow: none;
+}
+
+.recall-container[data-recall-style="highlights"]
+  mark:not([data-revealed="true"]):hover {
+  background-color: #3a3a3a;
+}
+
+.recall-container[data-recall-style="highlights"] mark[data-revealed="true"] {
+  background-color: var(--color-nb-yellow);
+  color: var(--color-ink);
+}
+
+.recall-container[data-recall-style="paragraphs"] .ProseMirror > p,
+.recall-container[data-recall-style="paragraphs"] .ProseMirror > ul,
+.recall-container[data-recall-style="paragraphs"] .ProseMirror > ol,
+.recall-container[data-recall-style="paragraphs"] .ProseMirror > blockquote {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.recall-container[data-recall-style="paragraphs"]
+  .ProseMirror
+  > p:not([data-revealed="true"]),
+.recall-container[data-recall-style="paragraphs"]
+  .ProseMirror
+  > ul:not([data-revealed="true"]),
+.recall-container[data-recall-style="paragraphs"]
+  .ProseMirror
+  > ol:not([data-revealed="true"]),
+.recall-container[data-recall-style="paragraphs"]
+  .ProseMirror
+  > blockquote:not([data-revealed="true"]) {
+  background-color: var(--color-paper-deep);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 8px,
+    rgba(17, 17, 17, 0.08) 8px 10px
+  );
+  outline: 2px solid var(--color-ink);
+  color: transparent;
+  padding: 0.2rem 0.5rem;
+}
+
+.recall-container[data-recall-style="paragraphs"]
+  .ProseMirror
+  > p:not([data-revealed="true"])
+  *,
+.recall-container[data-recall-style="paragraphs"]
+  .ProseMirror
+  > ul:not([data-revealed="true"])
+  *,
+.recall-container[data-recall-style="paragraphs"]
+  .ProseMirror
+  > ol:not([data-revealed="true"])
+  *,
+.recall-container[data-recall-style="paragraphs"]
+  .ProseMirror
+  > blockquote:not([data-revealed="true"])
+  * {
+  color: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.recall-container[data-recall-style="paragraphs"]
+  .ProseMirror
+  > [data-revealed="true"] {
+  background-color: transparent;
+  background-image: none;
+  outline: none;
+}
+
+/* ------------------------------------------------------------------
+   Drawer / menu motion
+   ------------------------------------------------------------------ */
+@keyframes nb-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes nb-pop-in {
+  from {
+    transform: translate(4px, 4px);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+.nb-anim-slide {
+  animation: nb-slide-in 160ms ease-out;
+}
+.nb-anim-pop {
+  animation: nb-pop-in 110ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nb-anim-slide,
+  .nb-anim-pop {
+    animation: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Clean paper print styles (class names relied on by components)
+   ------------------------------------------------------------------ */
+.print-only {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-workspace-root,
+  .print-scroll-area {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-paper-sheet {
+    max-width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    background-image: none !important;
+    padding: 0 !important;
+  }
+
+  .print-paper-body {
+    padding: 0.25in 0.35in !important;
+  }
+
+  .ProseMirror {
+    min-height: 0 !important;
+  }
+
+  .recall-container mark,
+  .recall-container .ProseMirror > * {
+    background: none !important;
+    outline: none !important;
+    color: #000000 !important;
+  }
+}
+
+.focus-page .print-workspace-root > header,
+.focus-page div:has(> #folio-sidebar) {
+  display: none;
+}
+@media (max-width: 940px) {
+  .print-workspace-root > header {
+    gap: 6px;
+    padding-inline: 8px;
+    overflow-x: auto;
+  }
+  .print-workspace-root > header > div.ml-auto {
+    gap: 5px;
+  }
+}
+
+.queue-toggle {
+  display: none;
+}
+[role="dialog"] {
+  max-height: 94dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.print-workspace-root.h-screen {
+  height: 100dvh;
+}
+.ProseMirror {
+  overflow-wrap: anywhere;
+}
+:focus-visible {
+  outline-color: #184d96;
+}
+@media (max-width: 1000px) {
+  .print-workspace-root > header {
+    overflow: visible;
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 56px;
+    padding: 8px;
+    gap: 6px;
+  }
+  .print-workspace-root > header > div.ml-auto {
+    margin-left: auto;
+  }
+  .print-workspace-root > header nav {
+    display: flex;
+    order: 3;
+    margin: 0;
+    flex: 1 0 100%;
+  }
+  .print-workspace-root > header nav button {
+    flex: 1;
+  }
+  .print-workspace-root > header button[aria-haspopup] {
+    max-width: 32vw;
+  }
+  .print-workspace-root > header .ml-auto button {
+    padding-inline: 6px;
+  }
+  .revision-layout footer {
+    padding: 6px;
+    gap: 6px;
+    overflow: visible;
+  }
+  .revision-layout footer > div {
+    gap: 6px;
+  }
+  .revision-layout footer button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .binder-drawer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: 90vw;
+  }
+  .print-workspace-root.flex-1 {
+    position: relative;
+  }
+  #folio-sidebar {
+    max-width: 88vw;
+    transition: none;
+  }
+  .print-scroll-area > div {
+    padding: 14px 12px 28px 24px;
+  }
+  .revision-layout {
+    flex-direction: column;
+  }
+  .queue-toggle {
+    display: block;
+    min-height: 38px;
+    flex-shrink: 0;
+    font-weight: bold;
+    background: var(--color-nb-yellow-soft);
+    border-bottom: 2px solid;
+  }
+  #review-queue {
+    width: 100%;
+    height: auto;
+    flex: 1;
+    min-height: 0;
+  }
+  #review-queue[data-open="false"],
+  #review-queue[data-open="true"] + main {
+    display: none;
+  }
+  .revision-layout > main {
+    min-height: 0;
+  }
+  .revision-layout footer > div:last-child {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+  }
+  .revision-layout footer > div:last-child > div:first-child {
+    grid-column: 1/-1;
+    text-align: center;
+  }
+  .revision-layout footer > div:last-child > button {
+    height: 40px;
+    font-size: 13px;
+  }
+  .revision-layout footer > div:last-child > button svg {
+    display: none;
+  }
+  .revision-layout footer {
+    justify-content: center;
+  }
+  .revision-layout footer > div {
+    justify-content: center;
+  }
+  [role="dialog"] > div.p-5 {
+    padding: 12px;
+  }
+  .print-workspace-root header .ml-auto button span.sm\:inline {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

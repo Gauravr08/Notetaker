@@ -1,0 +1,1 @@
+ALTER TABLE `pages` ADD `memory_map` text DEFAULT '' NOT NULL;
